@@ -1,20 +1,21 @@
 <?php
 
-namespace LeonAero\TwigLambda\Tests;
+declare(strict_types=1);
 
+namespace LeonAero\TwigLambda\Tests;
 
 use ArrayIterator;
 use InvalidArgumentException;
 use LeonAero\TwigLambda\Dictionary;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use stdClass;
+use TypeError;
 
 class DictionaryTest extends TestCase
 {
 
-	/**
-	 * @dataProvider getOffsets
-	 */
+	#[DataProvider('getOffsets')]
 	public function testArrayAccess($offset): void
 	{
 		$d = new Dictionary();
@@ -28,7 +29,16 @@ class DictionaryTest extends TestCase
 		self::assertFalse($d->offsetExists($offset));
 	}
 
-	public function getOffsets(): array
+	public function testOffsetExists_NullValue_ReturnsTrue(): void
+	{
+		$d = new Dictionary();
+		$d['foo'] = null;
+
+		self::assertTrue($d->offsetExists('foo'));
+		self::assertTrue(isset($d['foo']));
+	}
+
+	public static function getOffsets(): array
 	{
 		return [
 			'int' => [12],
@@ -85,9 +95,7 @@ class DictionaryTest extends TestCase
 		self::assertEquals(7, $d->count());
 	}
 
-	/**
-	 * @dataProvider getInvalidOffsets
-	 */
+	#[DataProvider('getInvalidOffsets')]
 	public function testOffsetSet_InvalidOffset_ThrowException($offset): void
 	{
 		$this->expectException(InvalidArgumentException::class);
@@ -95,9 +103,7 @@ class DictionaryTest extends TestCase
 		$d[$offset] = 1;
 	}
 
-	/**
-	 * @dataProvider getInvalidOffsets
-	 */
+	#[DataProvider('getInvalidOffsets')]
 	public function testOffsetGet_InvalidOffset_ThrowException($offset): void
 	{
 		$this->expectException(InvalidArgumentException::class);
@@ -105,9 +111,7 @@ class DictionaryTest extends TestCase
 		$d[$offset];
 	}
 
-	/**
-	 * @dataProvider getInvalidOffsets
-	 */
+	#[DataProvider('getInvalidOffsets')]
 	public function testOffsetExists_InvalidOffset_ThrowException($offset): void
 	{
 		$this->expectException(InvalidArgumentException::class);
@@ -115,9 +119,7 @@ class DictionaryTest extends TestCase
 		isset($d[$offset]);
 	}
 
-	/**
-	 * @dataProvider getInvalidOffsets
-	 */
+	#[DataProvider('getInvalidOffsets')]
 	public function testOffsetUnset_InvalidOffset_ThrowException($offset): void
 	{
 		$this->expectException(InvalidArgumentException::class);
@@ -125,7 +127,7 @@ class DictionaryTest extends TestCase
 		unset($d[$offset]);
 	}
 
-	public function getInvalidOffsets(): array
+	public static function getInvalidOffsets(): array
 	{
 		return [
 			'array' => [[1, 2, 3]],
@@ -170,16 +172,14 @@ class DictionaryTest extends TestCase
 		self::assertEquals(4, $d->count());
 	}
 
-	/**
-	 * @dataProvider getInvalidArrays
-	 */
+	#[DataProvider('getInvalidArrays')]
 	public function testFromArray_InvalidArray_ThrowException($array): void
 	{
-		$this->expectException(InvalidArgumentException::class);
+		$this->expectException(TypeError::class);
 		Dictionary::fromArray($array);
 	}
 
-	public function getInvalidArrays(): array
+	public static function getInvalidArrays(): array
 	{
 		return [
 			'int' => [12],
@@ -194,7 +194,7 @@ class DictionaryTest extends TestCase
 
 	public function testUnserialize(): void
 	{
-		$serialized = 'C:30:"LeonAero\TwigLambda\Dictionary":203:{a:5:{i:0;a:2:{i:0;O:8:"stdClass":0:{}i:1;i:12;}i:1;a:2:{i:0;s:3:"foo";i:1;s:3:"bar";}i:2;a:2:{i:0;O:8:"stdClass":0:{}i:1;s:3:"tet";}i:3;a:2:{i:0;i:12;i:1;O:8:"stdClass":0:{}}i:4;a:2:{i:0;i:15;i:1;r:14;}}}';
+		$serialized = 'O:30:"LeonAero\TwigLambda\Dictionary":5:{i:0;a:2:{i:0;O:8:"stdClass":0:{}i:1;i:12;}i:1;a:2:{i:0;s:3:"foo";i:1;s:3:"bar";}i:2;a:2:{i:0;O:8:"stdClass":0:{}i:1;s:3:"tet";}i:3;a:2:{i:0;i:12;i:1;O:8:"stdClass":0:{}}i:4;a:2:{i:0;i:15;i:1;r:13;}}';
 		/* @var $d Dictionary */
 		$d = unserialize($serialized);
 

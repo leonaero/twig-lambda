@@ -4,6 +4,8 @@
 
 | Version | Twig Version | Php Version | 
 |---- |----|----|
+| ^5.0 | ^3.28 | ^8.3 |
+| ^4.0 | ^3.0 | ^8.0 |
 | ^3.0 | ^3.0 | ^7.2 &#124;&#124; ^8.0 |
 | ^2.0 | ^2.10 | ^7.0 |
 | ^1.0 | ^1.0 &#124;&#124; 2.9.* | ^5.6 &#124;&#124; ^7.0 |
@@ -61,6 +63,7 @@ services:
 
 ## Usage
 Below is a list of available filters. All works with arrays and any Traversable object and preserve it keys.
+The lambda argument must be a Twig arrow function (e.g. `v => v > 0`); other callables such as function names are not accepted.
 
 ----------------------------------------------------------------
 
@@ -134,8 +137,8 @@ integer.
 ```
 will produce
 ```
-    * 2 elements start from F
-    * 1 elements start from B
+    * 2 elements start from F.
+    * 1 elements start from B.
 ```
 
 ----------------------------------------------------------------

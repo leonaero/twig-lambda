@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LeonAero\TwigLambda\Tests;
 
 use LeonAero\TwigLambda\LambdaExtension;
@@ -8,28 +10,15 @@ use Twig\Test\IntegrationTestCase;
 class IntegrationTest extends IntegrationTestCase
 {
 
-    public function getExtensions()
-    {
+    public function getExtensions(): array
+	{
         return [
             new LambdaExtension(),
         ];
     }
 
-    public function getFixturesDir()
-    {
-        return __DIR__ .'/Fixtures/';
-    }
-
-	public function testLegacyIntegration(
-		$file = '',
-		$message = '',
-		$condition = '',
-		$templates = '',
-		$exception = '',
-		$outputs = '',
-		$deprecation = ''
-	)
+	protected static function getFixturesDirectory(): string
 	{
-		self::assertTrue(true);
+        return __DIR__ .'/Fixtures/';
     }
 }

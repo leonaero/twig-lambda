@@ -5,6 +5,11 @@ declare(strict_types=1);
 namespace LeonAero\TwigLambda;
 
 use Iterator;
+use Override;
+use function current;
+use function key;
+use function next;
+use function reset;
 
 class DictionaryIterator implements Iterator
 {
@@ -17,43 +22,33 @@ class DictionaryIterator implements Iterator
 		$this->keys = $dictionary->keys();
 	}
 
-	/**
-	 * {@inheritdoc}
-	 */
-	public function current()
+	#[Override]
+	public function current(): mixed
 	{
 		return current($this->data);
 	}
 
-	/**
-	 * {@inheritdoc}
-	 */
-	public function next()
+	#[Override]
+	public function next(): void
 	{
 		next($this->data);
 		next($this->keys);
 	}
 
-	/**
-	 * {@inheritdoc}
-	 */
-	public function key()
+	#[Override]
+	public function key(): mixed
 	{
 		return current($this->keys);
 	}
 
-	/**
-	 * {@inheritdoc}
-	 */
-	public function valid()
+	#[Override]
+	public function valid(): bool
 	{
 		return key($this->data) !== null;
 	}
 
-	/**
-	 * {@inheritdoc}
-	 */
-	public function rewind()
+	#[Override]
+	public function rewind(): void
 	{
 		reset($this->data);
 		reset($this->keys);

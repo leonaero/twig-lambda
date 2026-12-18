@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
+## [5.0.0]
+### Changed
+- minimum php version is now 8.3
+- minimum twig/twig version is now 3.28
+- filters accept only Closure (Twig arrow function) as `$arrow`; other callables throw RuntimeError
+- `Dictionary` no longer implements `Serializable` (deprecated since PHP 8.1)
+### Fixed
+- `unique_by` removes duplicated `null` values
+- `count_by` casts float keys to int explicitly (no PHP 8.1+ deprecation)
+
 ## [4.0.0]
 ### Changed
 - minimum php version is now 8.0
@@ -46,8 +56,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - `is any` and `is every` twig test
 - `=>`, `;` twig operator
 
-[4.0.0]: https://github.com/leonaero/twig-lambda/compare/v4.0.0...v3.0.0
-[3.0.0]: https://github.com/leonaero/twig-lambda/compare/v3.0.0...v2.1.0
+[5.0.0]: https://github.com/leonaero/twig-lambda/compare/v4.0.0...v5.0.0
+[4.0.0]: https://github.com/leonaero/twig-lambda/compare/v3.0.0...v4.0.0
+[3.0.0]: https://github.com/leonaero/twig-lambda/compare/v2.1.0...v3.0.0
 [2.1.0]: https://github.com/leonaero/twig-lambda/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/leonaero/twig-lambda/compare/v1.1.0...v2.0.0
 [1.1.0]: https://github.com/leonaero/twig-lambda/compare/v1.0.0...v1.1.0
