@@ -12,10 +12,9 @@ use Twig\Error\RuntimeError;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFilter;
 use function array_key_exists;
-use function gettype;
+use function get_debug_type;
 use function is_array;
 use function is_bool;
-use function is_callable;
 use function is_float;
 use function sprintf;
 
@@ -161,18 +160,16 @@ class LambdaExtension extends AbstractExtension
 	{
 		if (!is_array($array) && !($array instanceof Traversable)) {
 			throw new RuntimeError(sprintf(
-				'First argument of "%s" must be array or Traversable, but is "%s".', $filter_name, gettype($array)));
+				'First argument of "%s" must be array or Traversable, but is "%s".', $filter_name, get_debug_type($array)));
 		}
 	}
 
 	protected function validateArrowFunction(mixed $arrow, string $filter_name, string $allow_other_help = ''): void
 	{
-		if (!is_callable($arrow)) {
-			throw new RuntimeError(sprintf(
-				'Second argument of "%s" must be callable%s, but is "%s".', $filter_name, $allow_other_help, gettype($arrow)));
-		}
 		if (!$arrow instanceof Closure) {
-			throw new RuntimeError(sprintf('The callable passed to the "%s" filter must be a Closure.', $filter_name));
+			throw new RuntimeError(sprintf(
+				'Second argument of "%s" must be an arrow function%s, but is "%s".', $filter_name, $allow_other_help, get_debug_type($arrow)
+			));
 		}
 	}
 }

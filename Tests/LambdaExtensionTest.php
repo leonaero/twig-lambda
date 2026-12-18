@@ -7,6 +7,7 @@ namespace LeonAero\TwigLambda\Tests;
 use ArrayIterator;
 use LeonAero\TwigLambda\Dictionary;
 use LeonAero\TwigLambda\LambdaExtension;
+use LogicException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Twig\Error\RuntimeError;
@@ -32,47 +33,73 @@ class LambdaExtensionTest extends TestCase
 		return $filter_names;
 	}
 
-	#[DataProvider('getFilterNamesWithoutStringOperators')]
-	public function testFilter_NotCallableArrow_ThrowException(string $filter_name): void
+	public static function getNonClosureArrows(): array
 	{
-		$this->expectException(RuntimeError::class);
-		$this->expectExceptionMessage(
-			sprintf('Second argument of "%s" must be callable, but is "integer".', $filter_name)
-		);
-
-		(new LambdaExtension())->$filter_name([1, 2], 123);
+		return [
+			'integer' => [123, 'int'],
+			'string callable' => ['strlen', 'string'],
+			'array callable' => [[new Dictionary(), 'count'], 'array'],
+			'object' => [new Dictionary(), Dictionary::class],
+		];
 	}
 
-	public function testUniqueBy_NotCallableArrow_ThrowExceptionMentioningOperators(): void
+	public static function getFilterNamesWithNonClosureArrows(): array
 	{
-		$this->expectException(RuntimeError::class);
-		$this->expectExceptionMessage(
-			'Second argument of "unique_by" must be callable, "==" or "===", but is "integer".'
-		);
+		$cases = [];
+		foreach (array_keys(self::getFilterNamesWithoutStringOperators()) as $filter_name) {
+			foreach (self::getNonClosureArrows() as $arrow_name => [$arrow, $type]) {
+				$cases[$filter_name . ' ' . $arrow_name] = [$filter_name, $arrow, $type];
+			}
+		}
 
-		(new LambdaExtension())->unique_by([1, 2], 123);
+		return $cases;
 	}
 
-	#[DataProvider('getFilterNames')]
-	public function testFilter_StringCallableArrow_ThrowException(string $filter_name): void
+	#[DataProvider('getFilterNamesWithNonClosureArrows')]
+	public function testFilter_NonClosureArrow_ThrowException(string $filter_name, mixed $arrow, string $type): void
 	{
 		$this->expectException(RuntimeError::class);
 		$this->expectExceptionMessage(
-			sprintf('The callable passed to the "%s" filter must be a Closure.', $filter_name)
+			sprintf('Second argument of "%s" must be an arrow function, but is "%s".', $filter_name, $type)
 		);
 
-		(new LambdaExtension())->$filter_name([1, 2], 'strlen');
+		(new LambdaExtension())->$filter_name([1, 2], $arrow);
 	}
 
-	#[DataProvider('getFilterNames')]
-	public function testFilter_ArrayCallableArrow_ThrowException(string $filter_name): void
+	#[DataProvider('getNonClosureArrows')]
+	public function testUniqueBy_NonClosureArrow_ThrowExceptionMentioningOperators(mixed $arrow, string $type): void
 	{
 		$this->expectException(RuntimeError::class);
 		$this->expectExceptionMessage(
-			sprintf('The callable passed to the "%s" filter must be a Closure.', $filter_name)
+			sprintf('Second argument of "unique_by" must be an arrow function, "==" or "===", but is "%s".', $type)
 		);
 
-		(new LambdaExtension())->$filter_name([1, 2], [new Dictionary(), 'count']);
+		(new LambdaExtension())->unique_by([1, 2], $arrow);
+	}
+
+	public static function getFilterNamesWithStaticMethodCallables(): array
+	{
+		$cases = [];
+		foreach (array_keys(self::getFilterNames()) as $filter_name) {
+			$cases[$filter_name . ' string'] = [$filter_name, 'NotLoaded\\Payload::run'];
+			$cases[$filter_name . ' array'] = [$filter_name, ['NotLoaded\\Payload', 'run']];
+		}
+
+		return $cases;
+	}
+
+	#[DataProvider('getFilterNamesWithStaticMethodCallables')]
+	public function testFilter_StaticMethodCallableArrow_DoesNotTriggerAutoload(string $filter_name, string|array $arrow): void
+	{
+		$autoloader = static fn(string $class) => throw new LogicException('Autoload triggered for ' . $class);
+		spl_autoload_register($autoloader);
+		$this->expectException(RuntimeError::class);
+
+		try {
+			(new LambdaExtension())->$filter_name([1, 2], $arrow);
+		} finally {
+			spl_autoload_unregister($autoloader);
+		}
 	}
 
 	#[DataProvider('getFilterNames')]
@@ -80,7 +107,7 @@ class LambdaExtensionTest extends TestCase
 	{
 		$this->expectException(RuntimeError::class);
 		$this->expectExceptionMessage(
-			sprintf('First argument of "%s" must be array or Traversable, but is "integer".', $filter_name)
+			sprintf('First argument of "%s" must be array or Traversable, but is "int".', $filter_name)
 		);
 
 		(new LambdaExtension())->$filter_name(123, static fn() => true);

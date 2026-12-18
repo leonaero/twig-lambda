@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
+## [5.0.1]
+### Security
+- filters no longer call `is_callable()` on `$arrow`, so a class name passed from a template (e.g. `'Foo::bar'`) no longer triggers the autoloader
+
 ## [5.0.0]
 ### Changed
 - minimum php version is now 8.3
@@ -56,6 +60,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - `is any` and `is every` twig test
 - `=>`, `;` twig operator
 
+[5.0.1]: https://github.com/leonaero/twig-lambda/compare/v5.0.0...v5.0.1
 [5.0.0]: https://github.com/leonaero/twig-lambda/compare/v4.0.0...v5.0.0
 [4.0.0]: https://github.com/leonaero/twig-lambda/compare/v3.0.0...v4.0.0
 [3.0.0]: https://github.com/leonaero/twig-lambda/compare/v2.1.0...v3.0.0
